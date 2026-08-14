@@ -80,17 +80,85 @@ bundle, a client-side env var such as `NEXT_PUBLIC_*`, or a committed file.
 
 ## Install
 
+### GitHub Copilot
+
+```bash
+copilot plugin install cosmicjs/cosmic-agent-plugin
+```
+
+Or `/plugin install` inside an interactive session. To enable it for a repository
+instead, add it to `enabledPlugins` in `.github/copilot/settings.json`, which is
+also the only form the Copilot cloud agent supports. See the
+[CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference).
+
+Note: Copilot's documented MCP config locations are `.mcp.json` at the plugin root
+or `.github/mcp.json`. Whether its Agent Plugins mode reads the portable
+`mcp.json` is not documented, so the skills may load while the MCP server does
+not. If that happens, configure the server through Copilot's own MCP settings
+using the environment variables below.
+
+### VS Code
+
+Set `chat.plugins.enabled` to `true`, then run **Chat: Install Plugin From
+Source** from the Command Palette and enter:
+
+```text
+https://github.com/cosmicjs/cosmic-agent-plugin.git
+```
+
+For a local checkout, use the `chat.pluginLocations` setting instead:
+
+```json
+"chat.pluginLocations": {
+  "/absolute/path/to/cosmic-agent-plugin": true
+}
+```
+
+VS Code reads the portable `skills/` and `mcp.json` directly. See the
+[Agent Plugins docs](https://code.visualstudio.com/docs/agent-customization/agent-plugins).
+
+### Cursor
+
+Install from the marketplace via **Customize** in the sidebar, or link a local
+checkout for development:
+
+```bash
+git clone https://github.com/cosmicjs/cosmic-agent-plugin.git
+ln -s "$PWD/cosmic-agent-plugin" ~/.cursor/plugins/local/cosmic
+```
+
+Restart Cursor or run **Developer: Reload Window**. See the
+[Cursor plugins reference](https://cursor.com/docs/reference/plugins).
+
+### Kiro
+
+Kiro calls these "powers" and follows the Agent Plugins spec. In the Powers
+panel, choose **Add Custom Power → Import power from GitHub**, enter
+`https://github.com/cosmicjs/cosmic-agent-plugin`, and select **Install**. **Import
+power from a folder** loads a local checkout. See the
+[Kiro powers docs](https://kiro.dev/docs/powers/installation/).
+
+Kiro manages MCP servers internally rather than writing to
+`~/.kiro/settings/mcp.json`, and namespaces server names, so the `cosmic` server
+appears prefixed.
+
+### ChatGPT and Codex
+
+Not supported through this package yet. OpenAI's plugin documentation specifies a
+`.codex-plugin/plugin.json` manifest and a `.mcp.json` MCP config, neither of
+which is the portable Agent Plugins layout, and its docs do not mention Agent
+Plugins support. Until that changes, configure the Cosmic MCP server directly per
+[cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server).
+
+### Any conformant client
+
 Every conformant client loads a plugin from a directory containing `plugin.json`,
-so cloning the repository and pointing your client at the directory works
-everywhere:
+so cloning the repository and pointing the client at the directory works
+generally:
 
 ```bash
 git clone https://github.com/cosmicjs/cosmic-agent-plugin.git
 ```
-
-Client-specific install paths are tracked in the checklist at the bottom of this
-README. Consult your client's own Agent Plugins documentation for the exact
-command or setting, since these differ per client and change as support lands.
 
 ## Quickstart
 
@@ -145,22 +213,59 @@ as described at [cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server).
 
 ## Registry submission checklist
 
-Listing the plugin with each client. Verify each client's current process against
-its own documentation before submitting, since Agent Plugins shipped recently and
-these processes are still settling.
+The Agent Plugins spec deliberately leaves distribution to each client, so there
+is no single registry. Four of the five clients need separate action and one is
+blocked upstream.
+
+**Prerequisites**
 
 - [ ] Publish this repository as public at `github.com/cosmicjs/cosmic-agent-plugin`
-- [ ] Tag `v1.0.0` and cut a GitHub release
 - [ ] Confirm the `validate` workflow passes on `main`
-- [ ] **Cursor** — submit or list per the Cursor plugin documentation
-- [ ] **GitHub Copilot** — submit or list per the Copilot extensibility documentation
-- [ ] **VS Code** — submit or list per the VS Code Agent Plugins documentation
-- [ ] **Kiro** — submit or list per the Kiro plugin documentation
-- [ ] **ChatGPT / Codex** — submit or list per the OpenAI Codex plugin documentation
-- [ ] Add the plugin to the [Compatible Clients](https://agent-plugins.org) ecosystem
-      listing if agent-plugins.org accepts plugin submissions
-- [ ] Cross-link from [cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server)
 - [ ] Confirm `@cosmicjs/mcp` on npm is at or above the version pinned in `mcp.json`
+- [ ] Tag `v1.0.0` and cut a GitHub release
+
+**Cursor** — the only client with a dedicated submission portal.
+
+- [ ] Submit the repository URL at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish)
+- [ ] Confirm the plugin passes Cursor's submission checklist (open source, unique
+      lowercase kebab-case `name`, conforms to the published schemas)
+- [ ] Await manual review
+
+**GitHub Copilot and VS Code** — one listing covers both, since VS Code consumes
+the same GitHub-hosted marketplaces (`github/copilot-plugins` and
+`github/awesome-copilot` by default).
+
+- [ ] Open a pull request against [github/copilot-plugins](https://github.com/github/copilot-plugins)
+      per its `CONTRIBUTING.md`
+- [ ] Verify whether Copilot's Agent Plugins mode reads the portable `mcp.json`;
+      if not, decide whether to add a `.mcp.json` alongside it
+- [ ] Optional: self-host a marketplace via `.github/plugin/marketplace.json` so
+      users can run `copilot plugin marketplace add cosmicjs/cosmic-agent-plugin`
+
+**Kiro** — no documented submission process; the gallery is curated launch
+partners.
+
+- [ ] Confirm the manifest carries all six fields Kiro documents as required
+      (`$schema`, `name`, `version`, `description`, `author`, `keywords`)
+- [ ] Review `keywords`, which Kiro uses as the activation trigger
+- [ ] Contact the Kiro team about gallery inclusion, since the only documented
+      distribution path is a public repository plus **Import power from GitHub**
+
+**ChatGPT / Codex** — blocked upstream. OpenAI documents `.codex-plugin/plugin.json`
+and does not mention Agent Plugins, and its directory submission is a heavier
+process requiring a verified developer identity, test cases, per-tool hints, and
+domain verification.
+
+- [ ] Decide whether to dual-package a `.codex-plugin/plugin.json` and `.mcp.json`
+      or wait for OpenAI to adopt the portable format
+- [ ] If dual-packaging, submit via the
+      [plugin submission portal](https://developers.openai.com/plugins/deploy/submission)
+
+**Ecosystem**
+
+- [ ] Add the plugin to the [Compatible Clients](https://agent-plugins.org) listing
+      if agent-plugins.org accepts plugin submissions
+- [ ] Cross-link from [cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server)
 
 The MCP server itself is separately listed on the
 [MCP registry](https://registry.modelcontextprotocol.io) under the `com.cosmicjs`
