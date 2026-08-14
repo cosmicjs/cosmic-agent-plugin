@@ -1,6 +1,6 @@
 ---
 name: cosmic-sdk
-description: Read and write Cosmic CMS content with the @cosmicjs/sdk JavaScript/TypeScript SDK - objects, queries, media, imgix image transforms, and AI text/image/video generation. Also covers provisioning a free Cosmic project when the user has no credentials yet. Use when the user is building against Cosmic, mentions @cosmicjs/sdk, createBucketClient, COSMIC_BUCKET_SLUG, COSMIC_READ_KEY, or COSMIC_WRITE_KEY, when fetching or mutating content from a Cosmic bucket, or when they want to add a headless CMS to an app and have no Cosmic account yet.
+description: Read and write Cosmic CMS content with the @cosmicjs/sdk JavaScript/TypeScript SDK - objects, queries, media, imgix image transforms, and AI text/image/video/audio generation. Also covers provisioning a free Cosmic project when the user has no credentials yet. Use when the user is building against Cosmic, mentions @cosmicjs/sdk, createBucketClient, COSMIC_BUCKET_SLUG, COSMIC_READ_KEY, or COSMIC_WRITE_KEY, when fetching or mutating content from a Cosmic bucket, or when they want to add a headless CMS to an app and have no Cosmic account yet.
 license: MIT
 ---
 
@@ -301,6 +301,24 @@ const extended = await cosmic.ai.extendVideo({
 })
 ```
 
+### Audio
+
+Text to speech. The generated file is uploaded to the media library like images
+and video.
+
+```typescript
+const audio = await cosmic.ai.generateAudio({
+  prompt: 'Welcome to the show. Today we are talking about coffee.',
+  voice: 'nova', // default
+  model: 'tts-1', // or 'tts-1-hd'
+  folder: 'audio',
+})
+console.log(audio.media.url)
+```
+
+Voices: `alloy`, `ash`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`,
+`shimmer`.
+
 ### Available models
 
 **Text:** `claude-sonnet-4-5-20250929` (recommended), `claude-opus-4-5-20251101`,
@@ -310,6 +328,8 @@ const extended = await cosmic.ai.extendVideo({
 
 **Video:** `veo-3.1-fast-generate-preview` (recommended),
 `veo-3.1-generate-preview` (premium)
+
+**Audio:** `tts-1` (default), `tts-1-hd`
 
 ## Framework patterns
 

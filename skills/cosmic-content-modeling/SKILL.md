@@ -62,6 +62,7 @@ The `slug` is the identifier used everywhere else. When creating objects you pas
 | `objects` | Multiple relations | Object `id[]` |
 | `json` | JSON data | `object` |
 | `color` | Color picker | `"#hex"` |
+| `emoji` | Emoji picker | `string` (the emoji character) |
 | `repeater` | Repeatable group | `array` |
 | `parent` | Nested group | `object` |
 
@@ -93,6 +94,9 @@ Metafields support validation properties that enforce data quality at write time
 | `regex_message` | `string` | Message shown when regex validation fails |
 | `minlength` | `number` | Minimum character length (`text`, `textarea`) |
 | `maxlength` | `number` | Maximum character length (`text`, `textarea`) |
+| `min` | `number` | Minimum value (`number`) |
+| `max` | `number` | Maximum value (`number`) |
+| `helptext` | `string` | Guidance shown to editors beneath the field |
 
 ```typescript
 await cosmic.objectTypes.insertOne({

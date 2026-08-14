@@ -32,7 +32,7 @@ cosmic-agent-plugin/
 | Objects | list, get, create, update, delete |
 | Media | list, get, upload, delete |
 | Object types | list, get, create, update, delete |
-| AI generation | text, image, video |
+| AI generation | text, image, video, audio |
 | Content blocks | list |
 
 Create, update, delete, upload, and AI generation require a write key. Everything
