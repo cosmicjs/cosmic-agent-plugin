@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "cosmic": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@cosmicjs/mcp@^1.6.0"]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cosmic",
+  "version": "1.0.0",
+  "description": "Cosmic AI-powered headless CMS: MCP tools for objects, media, and object types, plus skills for the Cosmic JavaScript SDK and content modeling.",
+  "author": {
+    "name": "Cosmic Inc.",
+    "email": "support@cosmicjs.com",
+    "url": "https://www.cosmicjs.com"
+  },
+  "homepage": "https://www.cosmicjs.com",
+  "repository": "https://github.com/cosmicjs/cosmic-agent-plugin",
+  "license": "MIT",
+  "keywords": ["cosmic", "cms", "headless-cms", "content", "mcp", "ai"]
+}

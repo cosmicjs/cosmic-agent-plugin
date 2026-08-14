@@ -1,0 +1,13 @@
+{
+  "name": "cosmic-agent-plugin-validate",
+  "private": true,
+  "type": "module",
+  "description": "CI-only validation tooling. Not part of the portable plugin package.",
+  "scripts": {
+    "validate": "node validate.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "yaml": "^2.7.0"
+  }
+}

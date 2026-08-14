@@ -1,0 +1,62 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Catches published-schema drift even when nobody pushes.
+    - cron: '0 13 * * 1'
+
+jobs:
+  validate:
+    name: Validate plugin.json and mcp.json
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install validator dependencies
+        working-directory: .github/scripts
+        run: npm ci
+
+      - name: Validate the plugin package
+        run: node .github/scripts/validate.mjs
+
+      - name: Self-test the validator against known-bad fixtures
+        # A validator that cannot fail is not validating. This asserts the
+        # checks still fire, so the job above cannot silently become a no-op.
+        run: |
+          if node .github/scripts/validate.mjs --root .github/scripts/fixtures/invalid; then
+            echo "::error::validator accepted the known-invalid fixture"
+            exit 1
+          fi
+          echo "validator correctly rejected the known-invalid fixture"
+
+  schema-drift:
+    name: Vendored schemas match agent-plugins.org
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare vendored schemas against the published ones
+        # The validator deliberately never fetches at runtime (spec 5.2 forbids
+        # clients from retrieving a schema while loading a plugin, and CI should
+        # not depend on network reachability to pass). This job is the one place
+        # that reaches out, so drift surfaces as its own failure.
+        run: |
+          status=0
+          for schema in plugin mcp; do
+            url="https://agent-plugins.org/schemas/1.0.0/${schema}.schema.json"
+            if ! curl -fsSL "$url" -o "/tmp/${schema}.published.json"; then
+              echo "::warning::could not fetch $url"
+              continue
+            fi
+            if ! diff -u ".github/schemas/${schema}.schema.json" "/tmp/${schema}.published.json"; then
+              echo "::error::.github/schemas/${schema}.schema.json differs from $url"
+              status=1
+            fi
+          done
+          exit $status
