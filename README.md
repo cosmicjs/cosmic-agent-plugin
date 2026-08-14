@@ -25,7 +25,10 @@ cosmic-agent-plugin/
 
 ## What you get
 
-**MCP server** (`cosmic`, stdio, via `npx @cosmicjs/mcp`) exposing tools for:
+Two MCP servers and two skills.
+
+**`cosmic`** (stdio, via `npx @cosmicjs/mcp`) is the working server. It needs your
+bucket credentials and exposes tools for:
 
 | Area | Tools |
 |------|-------|
@@ -39,6 +42,12 @@ Create, update, delete, upload, and AI generation require a write key. Everythin
 else works with a read key alone. Full tool reference:
 [cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server).
 
+**`cosmic-signup`** (Streamable HTTP, hosted at `mcp.cosmicjs.com/v1/agent`) is
+the bootstrap server. It takes **no credentials at all** and exposes three tools
+for provisioning a project: `cosmic_agent_signup`, `cosmic_agent_verify`, and
+`cosmic_agent_status`. See [the two-server split](#the-two-server-split) for why
+it exists and when an agent should use it.
+
 **Skills**
 
 - `cosmic-sdk` — objects, queries, media, imgix transforms, AI generation, and
@@ -48,8 +57,11 @@ else works with a read key alone. Full tool reference:
 
 ## Environment variables
 
-The MCP server reads its credentials from the environment. Nothing in this
+The `cosmic` server reads its credentials from the environment. Nothing in this
 repository contains a key or a bucket slug, and nothing ever should.
+
+The `cosmic-signup` server needs none of these, which is the point of it: if you
+have no credentials yet, it can get you a bucket that has them.
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
@@ -196,20 +208,39 @@ validator accepts them, so the check cannot decay into a no-op. A separate
 `schema-drift` job diffs the vendored schemas against the published ones, so
 validation stays offline and deterministic while drift still surfaces.
 
-## Why stdio rather than the hosted endpoint
+## The two-server split
 
-Cosmic runs a hosted Streamable HTTP MCP server, but it cannot be expressed as a
-portable Agent Plugin today. Its URL embeds the bucket slug
+`mcp.json` declares two servers because Cosmic's two hosted scopes have opposite
+credential requirements, and only one of them can be expressed portably.
+
+**`cosmic-signup` is remote**, because `https://mcp.cosmicjs.com/v1/agent` is one
+fixed URL for every user and needs no credentials. That satisfies the spec's remote
+rules with nothing left over, so the plugin points straight at it. An agent can
+call `cosmic_agent_signup` on a machine that has never heard of Cosmic.
+
+**`cosmic` is stdio**, because the hosted bucket endpoint cannot be expressed
+portably. Its URL embeds the bucket slug
 (`https://mcp.cosmicjs.com/v1/buckets/{bucket-slug}`) and it authenticates with an
-`Authorization` header. The spec forbids placeholder or environment expansion in
-`url` and `headers`, and forbids embedding credentials in `headers`
-([§7.2.1](https://agent-plugins.org/specification#721-discovery-and-configuration)),
-so a remote entry would mean committing one customer's bucket slug and key into a
-public repository.
+`Authorization` header, while the spec forbids placeholder or environment expansion
+in `url` and `headers` and forbids credentials in `headers`
+([§7.2.1](https://agent-plugins.org/specification#721-discovery-and-configuration)).
+A remote entry would therefore mean committing one customer's bucket slug and key
+into a public repository. Running the same server locally over stdio moves the
+credentials into your environment, where they belong.
 
-`mcp.json` therefore declares the stdio transport, which every listed client
-supports. To use the hosted endpoint instead, configure it directly in your client
-as described at [cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server).
+### Which server an agent should use
+
+Prefer `cosmic` whenever `COSMIC_BUCKET_SLUG` and `COSMIC_READ_KEY` are set. Reach
+for `cosmic-signup` only when they are not, and note that a freshly provisioned
+bucket starts restricted: 50 objects, 5 MB of media, no AI credits, and deleted
+after 14 days unless the human completes the emailed verification. The `cosmic-sdk`
+skill documents the whole flow, including the OTP the human has to relay back.
+
+Clients that implement only stdio will skip `cosmic-signup` and keep everything
+else, per [§7.2.2](https://agent-plugins.org/specification#722-loading-rules).
+
+To use the hosted bucket endpoint anyway, configure it directly in your client as
+described at [cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server).
 
 ## Registry submission checklist
 
