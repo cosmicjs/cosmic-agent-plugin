@@ -4,7 +4,7 @@
     "cosmic": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@cosmicjs/mcp@^1.6.0"]
+      "args": ["-y", "@cosmicjs/mcp@^1.8.0"]
     },
     "cosmic-signup": {
       "type": "streamable-http",

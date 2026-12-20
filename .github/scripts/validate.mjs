@@ -230,6 +230,7 @@ if (!exists(skillsDir)) {
 // 6. Nothing in the package may carry a credential or a real bucket slug.
 const FORBIDDEN = [
   { re: /\bCOSMIC_(READ|WRITE)_KEY\s*[:=]\s*['"]?[A-Za-z0-9_-]{12,}/, what: 'a Cosmic API key' },
+  { re: /\bcos_[A-Za-z0-9_-]{16,}/, what: 'a Cosmic project token' },
   { re: /\bCOSMIC_BUCKET_SLUG\s*[:=]\s*['"]?[a-z0-9-]{6,}/, what: 'a real bucket slug' },
   { re: /\bBearer\s+[A-Za-z0-9_-]{20,}/, what: 'a bearer token' },
   { re: /\bmongodb(\+srv)?:\/\/[^\s'"]+/, what: 'a database connection string' },

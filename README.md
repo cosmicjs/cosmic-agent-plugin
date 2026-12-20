@@ -66,10 +66,16 @@ have no credentials yet, it can get you a bucket that has them.
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `COSMIC_BUCKET_SLUG` | Yes | Which bucket to operate on |
-| `COSMIC_READ_KEY` | Yes | Authorizes read tools |
-| `COSMIC_WRITE_KEY` | No | Authorizes writes, uploads, and AI generation. Omit it for a read-only install |
+| `COSMIC_TOKEN` | Yes, unless using bucket keys | Project API token (`cos_...`). Its scopes decide which tools succeed |
+| `COSMIC_READ_KEY` | Only without a token | Authorizes read tools |
+| `COSMIC_WRITE_KEY` | No | With a read key, authorizes writes, uploads, and AI generation. Omit it for a read-only install |
 
-Find all three in the Cosmic dashboard under **Bucket → Settings → API Access**.
+A project token is the safer choice for an agent: it is limited to the Buckets,
+actions, and Object types you grant, and it can expire. Grant **Write drafts
+only** (`drafts:write`) and the agent can create drafts and propose changes as
+draft revisions, but publishing or deleting returns `403`, so a person publishes.
+Create one in the Cosmic dashboard under **Project settings → API tokens**.
+Bucket keys are under **Bucket → Settings → API Access**.
 Sign up at [cosmicjs.com](https://www.cosmicjs.com): the free plan is free
 forever and requires no credit card.
 
@@ -87,7 +93,7 @@ ways:
 2. **Set them in your client's native MCP configuration**, which is outside the
    Agent Plugins format but supported by every client listed below.
 
-Treat `COSMIC_WRITE_KEY` as a production credential. Never put it in a browser
+Treat `COSMIC_TOKEN` and `COSMIC_WRITE_KEY` as production credentials. Never put it in a browser
 bundle, a client-side env var such as `NEXT_PUBLIC_*`, or a committed file.
 
 ## Install
@@ -176,9 +182,11 @@ git clone https://github.com/cosmicjs/cosmic-agent-plugin.git
 
 ```bash
 git clone https://github.com/cosmicjs/cosmic-agent-plugin.git
-export COSMIC_BUCKET_SLUG=your-bucket-slug   # from Bucket → Settings → API Access
-export COSMIC_READ_KEY=your-read-key
-export COSMIC_WRITE_KEY=your-write-key       # omit for a read-only install
+export COSMIC_BUCKET_SLUG=your-bucket-slug
+export COSMIC_TOKEN=cos_...   # from Project settings → API tokens
+# Or, with bucket keys from Bucket → Settings → API Access:
+# export COSMIC_READ_KEY=your-read-key
+# export COSMIC_WRITE_KEY=your-write-key   # omit for a read-only install
 # Load the cloned directory as a plugin, then ask: "List the object types in my Cosmic bucket"
 ```
 
@@ -230,7 +238,8 @@ credentials into your environment, where they belong.
 
 ### Which server an agent should use
 
-Prefer `cosmic` whenever `COSMIC_BUCKET_SLUG` and `COSMIC_READ_KEY` are set. Reach
+Prefer `cosmic` whenever `COSMIC_BUCKET_SLUG` is set along with `COSMIC_TOKEN` or
+`COSMIC_READ_KEY`. Reach
 for `cosmic-signup` only when they are not, and note that a freshly provisioned
 bucket starts restricted: 50 objects, 5 MB of media, no AI credits, and deleted
 after 14 days unless the human completes the emailed verification. The `cosmic-sdk`
