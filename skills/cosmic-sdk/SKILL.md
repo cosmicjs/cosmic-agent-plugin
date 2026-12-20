@@ -1,6 +1,6 @@
 ---
 name: cosmic-sdk
-description: Read and write Cosmic CMS content with the @cosmicjs/sdk JavaScript/TypeScript SDK - objects, queries, media, imgix image transforms, and AI text/image/video/audio generation. Also covers provisioning a free Cosmic project when the user has no credentials yet. Use when the user is building against Cosmic, mentions @cosmicjs/sdk, createBucketClient, COSMIC_BUCKET_SLUG, COSMIC_READ_KEY, or COSMIC_WRITE_KEY, when fetching or mutating content from a Cosmic bucket, or when they want to add a headless CMS to an app and have no Cosmic account yet.
+description: Read and write Cosmic CMS content with the @cosmicjs/sdk JavaScript/TypeScript SDK - objects, queries, media, imgix image transforms, and AI text/image/video/audio generation. Also covers provisioning a free Cosmic project when the user has no credentials yet. Use when the user is building against Cosmic, mentions @cosmicjs/sdk, createBucketClient, COSMIC_BUCKET_SLUG, COSMIC_TOKEN, COSMIC_READ_KEY, or COSMIC_WRITE_KEY, when fetching or mutating content from a Cosmic bucket, or when they want to add a headless CMS to an app and have no Cosmic account yet.
 license: MIT
 ---
 
@@ -25,9 +25,21 @@ bun add @cosmicjs/sdk
 
 ## Setup
 
+With a project API token (`cos_...`, SDK 2.5.0 or later), the recommended
+credential for agents, scripts, and CI:
+
 ```typescript
 import { createBucketClient } from '@cosmicjs/sdk'
 
+const cosmic = createBucketClient({
+  bucketSlug: process.env.COSMIC_BUCKET_SLUG!,
+  token: process.env.COSMIC_TOKEN!,
+})
+```
+
+With Bucket keys:
+
+```typescript
 const cosmic = createBucketClient({
   bucketSlug: process.env.COSMIC_BUCKET_SLUG!,
   readKey: process.env.COSMIC_READ_KEY!,
@@ -35,15 +47,24 @@ const cosmic = createBucketClient({
 })
 ```
 
-Keys live in the Cosmic dashboard under Bucket → Settings → API Access.
+Project tokens are created under Project settings → API tokens. Bucket keys
+live under Bucket → Settings → API Access.
 
-**Key rules:**
+**Credential rules:**
 
+- A **project token** can only do what it was granted: chosen Buckets, actions,
+  and Object types. Prefer it to the write key whenever an agent writes.
+- A **drafts-only token** (`drafts:write`) creates drafts and draft revisions,
+  and publishing or deleting returns `403`. Send `status: 'draft'` on every
+  `insertOne`, and save changes to published Objects with
+  `cosmic.objectRevisions.insertOne(id, changes)`.
+- Token requests are never served from the CDN cache. For a public site's page
+  reads, the read key is still the better fit.
 - The **read key** authorizes reads. The **write key** authorizes writes.
-- **Never expose the write key client-side.** Construct any client that carries a
-  write key in server-only code: a server component, route handler, server
-  action, or backend service. A write key shipped to the browser lets anyone
-  modify the bucket.
+- **Never expose a token or the write key client-side.** Construct any client
+  that carries one in server-only code: a server component, route handler,
+  server action, or backend service. Either one shipped to the browser lets
+  anyone modify the bucket.
 
 ## No Cosmic account yet?
 
