@@ -58,8 +58,8 @@ live under Bucket → Settings → API Access.
   and publishing or deleting returns `403`. Send `status: 'draft'` on every
   `insertOne`, and save changes to published Objects with
   `cosmic.objectRevisions.insertOne(id, changes)`.
-- Token requests are never served from the CDN cache. For a public site's page
-  reads, the read key is still the better fit.
+- Token requests skip the CDN cache and count as uncached API requests. For a
+  public site's page reads, use the Bucket read key.
 - The **read key** authorizes reads. The **write key** authorizes writes.
 - **Never expose a token or the write key client-side.** Construct any client
   that carries one in server-only code: a server component, route handler,
