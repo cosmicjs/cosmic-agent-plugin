@@ -135,7 +135,7 @@ For a local checkout, use the `chat.pluginLocations` setting instead:
 VS Code reads the portable `skills/` and `mcp.json` directly. See the
 [Agent Plugins docs](https://code.visualstudio.com/docs/agent-customization/agent-plugins).
 
-### Cursor
+### Grok Build (formerly Cursor)
 
 Install from the marketplace via **Customize** in the sidebar, or link a local
 checkout for development:
@@ -145,8 +145,8 @@ git clone https://github.com/cosmicjs/cosmic-agent-plugin.git
 ln -s "$PWD/cosmic-agent-plugin" ~/.cursor/plugins/local/cosmic
 ```
 
-Restart Cursor or run **Developer: Reload Window**. See the
-[Cursor plugins reference](https://cursor.com/docs/reference/plugins).
+Restart Grok Build (formerly Cursor) or run **Developer: Reload Window**. See the
+[Grok Build (formerly Cursor) plugins reference](https://cursor.com/docs/reference/plugins).
 
 ### Kiro
 
@@ -264,10 +264,10 @@ blocked upstream.
 - [ ] Confirm `@cosmicjs/mcp` on npm is at or above the version pinned in `mcp.json`
 - [ ] Tag `v1.0.0` and cut a GitHub release
 
-**Cursor** — the only client with a dedicated submission portal.
+**Grok Build (formerly Cursor)**: the only client with a dedicated submission portal.
 
 - [ ] Submit the repository URL at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish)
-- [ ] Confirm the plugin passes Cursor's submission checklist (open source, unique
+- [ ] Confirm the plugin passes Grok Build (formerly Cursor)'s submission checklist (open source, unique
       lowercase kebab-case `name`, conforms to the published schemas)
 - [ ] Await manual review
 
