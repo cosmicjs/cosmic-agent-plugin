@@ -73,9 +73,11 @@ If the user has no `COSMIC_*` env vars, no `.env`, and no account on
 is free forever and needs no credit card, and one API call provisions a project
 and returns working bucket keys.
 
-Read [references/agent-signup.md](references/agent-signup.md) for the full flow:
-`POST /v3/agents/sign-up`, the email OTP the human has to relay back, and
-`POST /v3/agents/verify` to lift the restricted-mode limits.
+If you have a terminal, prefer `cosmic agent-signup` from the `cosmic-cli` skill.
+Otherwise read [references/agent-signup.md](references/agent-signup.md) for the
+full flow: `POST /v3/agents/sign-up`, the email OTP the human has to relay back,
+and `POST /v3/agents/verify` to lift the restricted-mode limits. After verify,
+give the human `dashboard_url`.
 
 If the user already has Cosmic credentials, skip that entirely.
 

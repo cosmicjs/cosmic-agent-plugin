@@ -74,7 +74,8 @@ await fetch('https://dapi.cosmicjs.com/v3/agents/verify', {
 ```
 
 Once this returns 200 the bucket is on standard free-plan limits and `cosmic.ai.*`
-works.
+works. The JSON includes `dashboard_url`. Give that link to the human. Do not
+open it yourself. It works once and expires in 24 hours.
 
 ### Status and recovery
 

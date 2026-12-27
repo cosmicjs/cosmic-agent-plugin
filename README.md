@@ -17,6 +17,7 @@ cosmic-agent-plugin/
 ├── plugin.json                              # manifest (Agent Plugins 1.0.0)
 ├── mcp.json                                 # MCP server configuration
 ├── skills/
+│   ├── cosmic-cli/SKILL.md                  # CLI for agents with a terminal
 │   ├── cosmic-sdk/SKILL.md                  # read and write content with the SDK
 │   └── cosmic-content-modeling/SKILL.md     # object types and metafields
 ├── README.md
@@ -25,10 +26,10 @@ cosmic-agent-plugin/
 
 ## What you get
 
-Two MCP servers and two skills.
+Two MCP servers and three skills.
 
-**`cosmic`** (stdio, via `npx @cosmicjs/mcp`) is the working server. It needs your
-bucket credentials and exposes tools for:
+**`cosmic`** (stdio, via `npx @cosmicjs/mcp`) is the working server. With bucket
+credentials it exposes tools for:
 
 | Area | Tools |
 |------|-------|
@@ -42,17 +43,23 @@ Create, update, delete, upload, and AI generation require a write key. Everythin
 else works with a read key alone. Full tool reference:
 [cosmicjs.com/mcp-server](https://www.cosmicjs.com/mcp-server).
 
+Without bucket credentials, the stdio server starts the signup tools instead of
+exiting.
+
 **`cosmic-signup`** (Streamable HTTP, hosted at `mcp.cosmicjs.com/v1/agent`) is
 the bootstrap server. It takes **no credentials at all** and exposes three tools
 for provisioning a project: `cosmic_agent_signup`, `cosmic_agent_verify`, and
-`cosmic_agent_status`. See [the two-server split](#the-two-server-split) for why
-it exists and when an agent should use it.
+`cosmic_agent_status`. Pass `agent_key` from signup to verify and status. See
+[the two-server split](#the-two-server-split) for why it exists and when an agent
+should use it.
 
 **Skills**
 
-- `cosmic-sdk` — objects, queries, media, imgix transforms, AI generation, and
+- `cosmic-cli`: signup, content modeling, drafts, `cosmic build`, scoped tokens,
+  and payment links, for agents with a terminal.
+- `cosmic-sdk`: objects, queries, media, imgix transforms, AI generation, and
   provisioning a free project when the user has no credentials yet.
-- `cosmic-content-modeling` — object types, the metafield type table, validation
+- `cosmic-content-modeling`: object types, the metafield type table, validation
   rules, relationships, and rich-text fields.
 
 ## Environment variables
@@ -65,7 +72,7 @@ have no credentials yet, it can get you a bucket that has them.
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `COSMIC_BUCKET_SLUG` | Yes | Which bucket to operate on |
+| `COSMIC_BUCKET_SLUG` | For bucket tools | Which bucket to operate on. Omit it to start signup tools |
 | `COSMIC_TOKEN` | Yes, unless using bucket keys | Project API token (`cos_...`). Its scopes decide which tools succeed |
 | `COSMIC_READ_KEY` | Only without a token | Authorizes read tools |
 | `COSMIC_WRITE_KEY` | No | With a read key, authorizes writes, uploads, and AI generation. Omit it for a read-only install |
@@ -182,6 +189,8 @@ git clone https://github.com/cosmicjs/cosmic-agent-plugin.git
 
 ```bash
 git clone https://github.com/cosmicjs/cosmic-agent-plugin.git
+# No account: load the plugin and ask it to sign up, or:
+# cosmic agent-signup --email you@example.com --project "My Project" --agent-id local --json
 export COSMIC_BUCKET_SLUG=your-bucket-slug
 export COSMIC_TOKEN=cos_...   # from Project settings → API tokens
 # Or, with bucket keys from Bucket → Settings → API Access:
