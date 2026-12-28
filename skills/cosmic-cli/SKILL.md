@@ -21,6 +21,7 @@ Always pass `--json` on data and mutation commands. Pass `--yes` when a non-bill
 | MCP client, no terminal | MCP. Signup: the `cosmic-signup` server |
 | Existing bucket in an MCP client | The `cosmic` MCP server with a project token or bucket keys |
 | Payment link, and you have a terminal | `cosmic upgrade <plan> --json` or `cosmic billing buy-tokens --pack ... --json`. Do not add `--yes`. |
+| Website traffic | `cosmic insights --json`. Add `--today`, `--days`, or `--project`. |
 
 Do not mix both for the same write unless you are recovering from a missing tool.
 
@@ -55,6 +56,10 @@ cosmic types list --json
 ```
 
 A drafts-only token (`drafts:write`) can create drafts. Publishing returns an error.
+
+## Website traffic
+
+`cosmic insights --json` reads the selected project's pageviews, visitors, sessions, bounce rate, top pages, and sources. `pages`, `sources`, and `events` return one report. Dates are UTC and default to the last 7 days. `--project` takes an ID or exact title and does not change the selected project. `--bucket` counts only traffic tagged with that bucket. This needs a login or an account token. Project tokens cannot read Insights. If no project is selected, the error lists the projects and their IDs.
 
 ## Build and payment links
 
