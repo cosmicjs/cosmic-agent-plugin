@@ -47,9 +47,11 @@ The `slug` is the identifier used everywhere else. When creating objects you pas
 | `textarea` | Multi-line text | `string` |
 | `markdown` | Markdown editor | `string` |
 | `rich-text` | Rich text editor (preferred for long-form) | `string` (markdown + tokens) |
-| `html-textarea` | Rich HTML editor (deprecated, use `rich-text`) | `string` |
+| `html` | Exact HTML markup, stored as sent (imports, embeds) | `string` |
+| `html-textarea` | Legacy rich HTML editor (deprecated) | `string` |
 | `number` | Numeric value | `number` |
 | `date` | Date picker | `"YYYY-MM-DD"` |
+| `datetime` | Date and time, stored in UTC | ISO 8601, e.g. `"2026-01-31T09:30:00-05:00"` |
 | `switch` | Boolean toggle | `true` / `false` |
 | `select` | Single selection (preferred) | `string` |
 | `multi-select` | Multiple selection | `string[]` |
@@ -79,7 +81,7 @@ object inline:
 Only reference objects that already exist. Never invent ids. `object` and
 `objects` are reserved block names.
 
-Prefer `rich-text` over the deprecated `html-textarea` for new long-form fields.
+Prefer `rich-text` over the deprecated `html-textarea` for new long-form fields. Use `html` only to keep existing markup exactly as it is, and `datetime` instead of `date` when the time of day matters.
 
 ## Validation
 
@@ -172,8 +174,8 @@ safe to wrap any metadata value rendered in JSX:
 1. **Slug is the contract.** Renaming an object type slug or a metafield key
    breaks every query and template that references it. Choose deliberately.
 2. **Prefer `select` over `select-dropdown`** and `rich-text` over
-   `html-textarea` in new models. Both legacy types still work but return
-   awkward shapes.
+   `html-textarea` in new models. Both legacy types still work. To keep
+   existing HTML exactly as it is, use `html`.
 3. **Reach for `repeater` before a `json` field.** A repeater stays editable in
    the dashboard; a raw JSON blob does not.
 4. **Use `parent` to group related fields** rather than prefixing keys by hand.
